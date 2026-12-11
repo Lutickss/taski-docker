@@ -1,5 +1,6 @@
 volumes:
   pg_data:
+  static:
 
 services:
   db:
@@ -16,6 +17,8 @@ services:
   backend:
     build: ./backend/
     env_file: .env
+    volumes:
+      - static:/backend_static
     depends_on:
       db:
         condition: service_healthy
@@ -23,3 +26,16 @@ services:
   frontend:
     build: ./frontend/
     env_file: .env
+    volumes:
+      - static:/frontend_static
+    command: sh -c 'cp -r /app/build/. /frontend_static/'
+
+  gateway:
+    build: ./gateway/
+    depends_on:
+      - backend
+      - frontend
+    volumes:
+      - static:/staticfiles:ro
+    ports:
+      - '127.0.0.1:8000:80'
